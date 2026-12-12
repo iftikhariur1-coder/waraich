@@ -202,7 +202,67 @@ $('unblockSeatBtn').onclick=async()=>{
   }
 };
 
+/* DATABASE BACKUP */
+
+$('downloadBackup').onclick=async()=>{
+  const button=$('downloadBackup');
+
+  try {
+    button.disabled=true;
+    button.textContent='بیک اپ تیار ہو رہا ہے...';
+    msg('backupMessage','ڈیٹابیس سے ڈیٹا حاصل کیا جا رہا ہے۔');
+
+    const response=await fetch('/api/admin/backup',{
+      method:'GET',
+      credentials:'same-origin'
+    });
+
+    if(!response.ok){
+      const error=await response.json().catch(()=>({}));
+      throw Error(error.error||'بیک اپ ڈاؤن لوڈ نہیں ہوسکا');
+    }
+
+    const backup=await response.blob();
+
+    if(!backup.size){
+      throw Error('بیک اپ فائل خالی ہے');
+    }
+
+    const now=new Date();
+    const stamp=[
+      now.getFullYear(),
+      String(now.getMonth()+1).padStart(2,'0'),
+      String(now.getDate()).padStart(2,'0'),
+      '-',
+      String(now.getHours()).padStart(2,'0'),
+      String(now.getMinutes()).padStart(2,'0'),
+      String(now.getSeconds()).padStart(2,'0')
+    ].join('');
+
+    const filename=`Waraich-Express-Backup-${stamp}.json`;
+    const url=URL.createObjectURL(backup);
+    const link=document.createElement('a');
+
+    link.href=url;
+    link.download=filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+
+    msg('backupMessage','بیک اپ کامیابی سے ڈاؤن لوڈ ہوگیا۔ موبائل کے Downloads فولڈر میں چیک کریں۔');
+
+  } catch(e) {
+    msg('backupMessage',e.message,true);
+  } finally {
+    button.disabled=false;
+    button.textContent='Download Full Backup';
+  }
+};
+
 /* PDF receipt functions */
+
 let pdfLibraryPromise;
 
 function loadPDFLibrary() {
