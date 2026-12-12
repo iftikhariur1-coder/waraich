@@ -41,31 +41,106 @@ export async function onRequestPost({request,env}){
     return fail('منتخب روٹ دستیاب نہیں');
   }
 
+  const stops=await env.DB.prepare(`
+    SELECT id,sort_order
+    FROM stops
+    WHERE id IN (?,?)
+  `).bind(from,to).all();
+
+  const start=stops.results.find(x=>Number(x.id)===from);
+  const end=stops.results.find(x=>Number(x.id)===to);
+
+  if(!start||!end||start.sort_order>=end.sort_order){
+    return fail('منتخب روٹ درست نہیں');
+  }
+
   const groupCode=makeCode();
 
+  const requestedValues=seats
+    .map(()=>'(?,?)')
+    .join(',');
+
+  const requestedBindings=seats.flatMap((seat,i)=>[
+    seat,
+    `${groupCode}-${i+1}`
+  ]);
+
   try{
-    const statements=seats.map((seat,i)=>{
-      const bookingCode=`${groupCode}-${i+1}`;
+    const result=await env.DB.prepare(`
+      WITH requested(seat_no,booking_code) AS (
+        VALUES ${requestedValues}
+      )
 
-      return env.DB.prepare(`
-        INSERT INTO bookings
-        (booking_code,passenger_name,phone,travel_date,
-         from_stop_id,to_stop_id,seat_no,fare,group_code)
-        VALUES(?,?,?,?,?,?,?,?,?)
-      `).bind(
-        bookingCode,
-        name,
+      INSERT INTO bookings
+      (
+        booking_code,
+        passenger_name,
         phone,
-        date,
-        from,
-        to,
-        seat,
+        travel_date,
+        from_stop_id,
+        to_stop_id,
+        seat_no,
         fare,
-        groupCode
-      );
-    });
+        group_code
+      )
 
-    await env.DB.batch(statements);
+      SELECT
+        requested.booking_code,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        requested.seat_no,
+        ?,
+        ?
+
+      FROM requested
+
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM bookings b
+        JOIN stops bf ON bf.id=b.from_stop_id
+        JOIN stops bt ON bt.id=b.to_stop_id
+
+        WHERE b.travel_date=?
+          AND b.status IN ('pending','approved')
+          AND b.seat_no IN (
+            SELECT seat_no FROM requested
+          )
+          AND bf.sort_order < ?
+          AND bt.sort_order > ?
+      )
+
+      AND NOT EXISTS (
+        SELECT 1
+        FROM seat_blocks sb
+        WHERE sb.travel_date=?
+          AND sb.seat_no IN (
+            SELECT seat_no FROM requested
+          )
+      )
+    `).bind(
+      ...requestedBindings,
+      name,
+      phone,
+      date,
+      from,
+      to,
+      fare,
+      groupCode,
+      date,
+      end.sort_order,
+      start.sort_order,
+      date
+    ).run();
+
+    if(Number(result.meta?.changes||0)!==seats.length){
+      return fail(
+        'منتخب سیٹوں میں سے کوئی سیٹ اس روٹ پر پہلے ہی بک یا پورے دن کے لیے بلاک ہے۔ دوسری سیٹیں منتخب کریں۔',
+        409
+      );
+    }
 
     return json({
       ok:true,
@@ -80,7 +155,7 @@ export async function onRequestPost({request,env}){
 
   }catch(e){
     return fail(
-      'منتخب سیٹوں میں سے کوئی سیٹ پہلے ہی بک یا بلاک ہوچکی ہے۔ دوبارہ سیٹیں منتخب کریں۔',
+      'بکنگ محفوظ نہیں ہوسکی۔ براہِ کرم دوبارہ کوشش کریں۔',
       409
     );
   }
