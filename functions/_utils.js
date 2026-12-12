@@ -1,0 +1,10 @@
+
+export const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
+export const fail=(message,status=400)=>json({error:message},status);
+export async function body(req){try{return await req.json()}catch{return {}}}
+export async function requireAdmin(request,env){const cookie=request.headers.get('Cookie')||'';const token=cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith('we_admin='))?.slice(9);if(!token||!env.SESSION_SECRET)return false;const [payload,sig]=token.split('.');if(!payload||!sig)return false;const expected=await sign(payload,env.SESSION_SECRET);return safeEqual(sig,expected)}
+async function sign(value,secret){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(value)));return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function safeEqual(a,b){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0}
+export async function makeSession(secret){const payload=btoa(JSON.stringify({exp:Date.now()+8*60*60*1000})).replace(/=/g,'');return `${payload}.${await sign(payload,secret)}`}
+export const cookie=(value,maxAge=28800)=>`we_admin=${value}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}`;
+export async function getFare(db,from,to){const rows=await db.prepare(`SELECT s.id,s.fare,a.sort_order FROM segments s JOIN stops a ON a.id=s.from_stop_id WHERE s.is_active=1 ORDER BY a.sort_order`).all();const stops=await db.prepare('SELECT id,sort_order FROM stops WHERE is_active=1 ORDER BY sort_order').all();let a=stops.results.findIndex(x=>x.id===Number(from)),b=stops.results.findIndex(x=>x.id===Number(to));if(a<0||b<=a)return null;let total=0;for(let i=a;i<b;i++){let seg=rows.results.find(x=>x.sort_order===stops.results[i].sort_order);if(!seg)return null;total+=seg.fare}return total}
