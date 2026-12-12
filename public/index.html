@@ -1,47 +1,784 @@
-<!doctype html>
-<html lang="ur" dir="rtl">
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#082d72"><title>Waraich Express | آن لائن ٹکٹ بکنگ</title>
-<link rel="stylesheet" href="/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Waraich Express | Online Bus Booking</title>
+
+  <meta name="description" content="Book your Waraich Express bus tickets online. Select your route, choose your seats and reserve your journey.">
+  <meta name="theme-color" content="#123b63">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Waraich Express">
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/assets/waraich-express-logo.png">
+  <link rel="apple-touch-icon" href="/assets/waraich-express-logo.png">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    :root {
+      --brand: #123b63;
+      --brand-dark: #092744;
+      --accent: #d9a441;
+      --page: #f3f6fa;
+      --white: #ffffff;
+      --text: #18283a;
+      --muted: #718096;
+      --border: #e1e7ef;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      direction: ltr;
+      text-align: left;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      min-height: 76px;
+      padding: 12px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 3px 15px rgba(20,40,70,.05);
+    }
+
+    .brand img {
+      display: block;
+      width: auto;
+      height: 52px;
+      max-width: 190px;
+      object-fit: contain;
+    }
+
+    .site-header nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .site-header nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .site-header nav a:hover {
+      color: var(--accent);
+    }
+
+    .install-btn {
+      background: var(--brand);
+      color: white;
+      border: 0;
+      padding: 12px 19px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .install-btn:hover {
+      background: var(--brand-dark);
+    }
+
+    main {
+      width: min(1200px, 92%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      margin: 30px 0;
+      padding: 40px 5%;
+      min-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      background: linear-gradient(120deg, #092744, #164d7b);
+      color: white;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      margin: 8px 0;
+      letter-spacing: 1px;
+    }
+
+    .hero p {
+      line-height: 1.7;
+      color: #e4edf6;
+    }
+
+    .hero .eyebrow,
+    .eyebrow {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .hero img {
+      width: 150px;
+      max-height: 150px;
+      object-fit: contain;
+      background: white;
+      padding: 10px;
+      border-radius: 16px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--brand);
+      color: white;
+    }
+
+    .hero .btn.primary {
+      background: var(--accent);
+      color: #172536;
+      margin-top: 10px;
+    }
+
+    .btn.dark {
+      background: var(--brand-dark);
+      color: white;
+    }
+
+    .section {
+      margin: 38px 0;
+    }
+
+    .section h2 {
+      font-size: 25px;
+      margin: 8px 0 20px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .section-heading h2,
+    .section-heading h3 {
+      margin: 0;
+    }
+
+    .pill {
+      padding: 9px 14px;
+      background: #e8eff7;
+      color: var(--brand);
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 20px rgba(20,40,70,.04);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    input, select {
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      margin-top: 8px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(18,59,99,.09);
+    }
+
+    .fare-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 16px 0;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .fare-line strong {
+      color: var(--brand);
+      font-size: 18px;
+    }
+
+    #searchForm > button {
+      min-width: 180px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Desktop seat and booking split layout */
+
+    .seat-booking-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+      gap: 25px;
+      align-items: start;
+    }
+
+    .seat-panel,
+    .booking-panel {
+      min-width: 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 22px;
+      box-shadow: 0 5px 20px rgba(20,40,70,.04);
+    }
+
+    .seat-panel h3,
+    .booking-panel h3 {
+      margin-top: 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend i {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border-radius: 3px;
+    }
+
+    .legend .available {
+      background: #d9e8f5;
+    }
+
+    .legend .selected {
+      background: #16834a;
+    }
+
+    .legend .unavailable {
+      background: #d7dce3;
+    }
+
+    .bus-top {
+      margin: 15px 0;
+      padding: 13px;
+      text-align: center;
+      background: #edf3f8;
+      color: var(--brand);
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .booking-form {
+      display: grid;
+      gap: 15px;
+    }
+
+    .booking-form .fare-line {
+      margin: 0;
+    }
+
+    .booking-form button {
+      width: 100%;
+    }
+
+    .message {
+      margin-top: 14px;
+    }
+
+    .route-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .route-total {
+      margin-top: 20px;
+      padding: 18px;
+      background: #e8eff7;
+      border-radius: 10px;
+      color: var(--brand);
+    }
+
+    .lookup {
+      background: white;
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+    }
+
+    #lookupForm {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #lookupForm input {
+      margin: 0;
+      flex: 1;
+    }
+
+    footer {
+      margin-top: 60px;
+      padding: 30px 5%;
+      text-align: center;
+      background: var(--brand-dark);
+      color: white;
+    }
+
+    footer img {
+      width: 100px;
+      max-height: 65px;
+      object-fit: contain;
+      background: white;
+      border-radius: 8px;
+      padding: 5px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        padding: 12px 4%;
+        flex-wrap: wrap;
+      }
+
+      .brand img {
+        height: 42px;
+      }
+
+      .site-header nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 18px;
+      }
+
+      .site-header nav a {
+        font-size: 12px;
+      }
+
+      .install-btn {
+        padding: 10px 12px;
+        font-size: 12px;
+      }
+
+      main {
+        width: 94%;
+      }
+
+      .hero {
+        padding: 25px;
+        min-height: 190px;
+      }
+
+      .hero img {
+        width: 85px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 17px;
+      }
+
+      .seat-booking-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .seat-panel,
+      .booking-panel {
+        padding: 17px;
+      }
+
+      #lookupForm {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      #lookupForm button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .hero img {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 29px;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+      }
+    }
+  </style>
 </head>
+
 <body>
+
 <header class="site-header">
-  <a class="brand" href="/"><img src="/assets/waraich-express-logo.png" alt="Waraich Express"></a>
-  <nav><a href="#booking">ٹکٹ بکنگ</a><a href="#stops">روٹس و کرایہ</a><a href="/admin.html">ایڈمن</a></nav>
+
+  <a class="brand" href="/">
+    <img src="/assets/waraich-express-logo.png"
+         alt="Waraich Express">
+  </a>
+
+  <nav>
+    <a href="#booking">Book Tickets</a>
+    <a href="#stops">Routes & Fares</a>
+    <a href="#lookup">My Booking</a>
+    <a href="/admin.html">Admin</a>
+  </nav>
+
+  <button id="installAppBtn" class="install-btn" type="button" hidden>
+    Install App
+  </button>
+
 </header>
+
 <main>
-<section class="hero">
- <div><p class="eyebrow">محفوظ اور آرام دہ سفر</p><h1>WARAICH EXPRESS</h1><p>اپنی منزل منتخب کریں، سیٹ بک کریں اور سفر کا آغاز کریں۔</p><a class="btn primary" href="#booking">ابھی ٹکٹ بک کریں</a></div>
- <img src="/assets/waraich-express-logo.png" alt="Waraich Express Logo">
-</section>
-<section class="section" id="booking">
- <div class="section-heading"><div><p class="eyebrow">ONLINE RESERVATION</p><h2>آن لائن ٹکٹ بکنگ</h2></div><span class="pill">Executive Class · 45 Seats · 2+2</span></div>
- <form id="searchForm" class="panel">
-  <div class="form-grid">
-   <label>روانگی کا مقام<select id="fromStop" required></select></label>
-   <label>منزل<select id="toStop" required></select></label>
-   <label>سفر کی تاریخ<input id="travelDate" type="date" required></label>
-  </div>
-  <div class="fare-line"><span>آپ کا کرایہ</span><strong id="fareDisplay">روٹ منتخب کریں</strong></div>
-  <button class="btn primary" type="submit">سیٹیں دیکھیں</button>
- </form>
- <div id="seatSection" class="panel hidden">
-  <div class="section-heading"><h3>اپنی سیٹ منتخب کریں</h3><div class="legend"><span><i class="available"></i> دستیاب</span><span><i class="selected"></i> منتخب</span><span><i class="unavailable"></i> بک / بند</span></div></div>
-  <div class="bus-top"><span>سامنے / ڈرائیور</span><b>WARAICH EXPRESS</b></div>
-  <div id="seatMap" class="seat-map"></div>
-  <form id="bookingForm" class="booking-form">
-   <input id="passengerName" placeholder="مسافر کا پورا نام" required>
-   <input id="passengerPhone" placeholder="موبائل نمبر" inputmode="tel" required>
-   <div class="fare-line"><span>منتخب سیٹ</span><strong id="selectedSeatText">کوئی سیٹ منتخب نہیں</strong></div>
-   <button class="btn primary" type="submit">بکنگ درخواست جمع کریں</button>
-  </form>
-  <div id="bookingMessage" class="message" aria-live="polite"></div>
- </div>
-</section>
-<section class="section" id="stops"><p class="eyebrow">OUR ROUTE</p><h2>روٹ اور اسٹاپ کرایہ</h2><div id="routeTable" class="route-list"></div><p class="route-total">کراچی سے ٹوپی مکمل سفر: <strong>6,500 روپے</strong></p></section>
-<section class="section lookup"><h2>اپنی بکنگ چیک کریں</h2><form id="lookupForm"><input id="lookupCode" placeholder="Booking Code یا موبائل نمبر" required><button class="btn dark">تلاش کریں</button></form><div id="lookupResult"></div></section>
+
+  <section class="hero">
+
+    <div>
+      <p class="eyebrow">Safe • Comfortable • Reliable</p>
+
+      <h1>WARAICH EXPRESS</h1>
+
+      <p>
+        Your journey begins here.
+        Choose your destination, select your seat
+        and book your ticket online.
+      </p>
+
+      <a class="btn primary" href="#booking">
+        Book Your Ticket
+      </a>
+    </div>
+
+    <img src="/assets/waraich-express-logo.png"
+         alt="Waraich Express Logo">
+
+  </section>
+
+  <section class="section" id="booking">
+
+    <div class="section-heading">
+
+      <div>
+        <p class="eyebrow">ONLINE RESERVATION</p>
+        <h2>Book Your Bus Ticket</h2>
+      </div>
+
+      <span class="pill">
+        Executive Class · 45 Seats · 2+2
+      </span>
+
+    </div>
+
+    <form id="searchForm" class="panel">
+
+      <div class="form-grid">
+
+        <label>
+          Departure
+          <select id="fromStop" required></select>
+        </label>
+
+        <label>
+          Destination
+          <select id="toStop" required></select>
+        </label>
+
+        <label>
+          Travel Date
+          <input id="travelDate" type="date" required>
+        </label>
+
+      </div>
+
+      <div class="fare-line">
+        <span>Journey Fare</span>
+        <strong id="fareDisplay">Select Your Route</strong>
+      </div>
+
+      <button class="btn primary" type="submit">
+        Check Seat Availability
+      </button>
+
+    </form>
+
+    <div id="seatSection" class="panel hidden">
+
+      <div class="seat-booking-layout">
+
+        <section class="seat-panel">
+
+          <div class="section-heading">
+            <h3>Select Your Seats</h3>
+
+            <div class="legend">
+              <span><i class="available"></i> Available</span>
+              <span><i class="selected"></i> Selected</span>
+              <span><i class="unavailable"></i> Booked / Blocked</span>
+            </div>
+          </div>
+
+          <div class="bus-top">
+            FRONT / DRIVER
+            <br>
+            WARAICH EXPRESS
+          </div>
+
+          <div id="seatMap" class="seat-map"></div>
+
+        </section>
+
+        <section class="booking-panel">
+
+          <h3>Passenger Details</h3>
+
+          <p>
+            Enter your details carefully to submit
+            your booking request.
+          </p>
+
+          <form id="bookingForm" class="booking-form">
+
+            <input
+              id="passengerName"
+              placeholder="Full Passenger Name"
+              aria-label="Full Passenger Name"
+              required
+            >
+
+            <input
+              id="passengerPhone"
+              placeholder="Mobile Number"
+              aria-label="Mobile Number"
+              inputmode="tel"
+              required
+            >
+
+            <div class="fare-line">
+              <span>Selected Seat(s)</span>
+              <strong id="selectedSeatText">No seat selected</strong>
+            </div>
+
+            <button class="btn primary" type="submit">
+              Submit Booking Request
+            </button>
+
+          </form>
+
+          <div
+            id="bookingMessage"
+            class="message"
+            aria-live="polite">
+          </div>
+
+        </section>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="section" id="stops">
+
+    <p class="eyebrow">OUR ROUTE</p>
+
+    <h2>Routes & Stop Fares</h2>
+
+    <div id="routeTable" class="route-list"></div>
+
+    <p class="route-total">
+      Complete Journey: Karachi to Topi
+      <strong>Rs. 6,500</strong>
+    </p>
+
+  </section>
+
+  <section class="section lookup" id="lookup">
+
+    <p class="eyebrow">BOOKING MANAGEMENT</p>
+
+    <h2>Check Your Booking</h2>
+
+    <p>
+      Enter your booking code or registered mobile number
+      to check your reservation.
+    </p>
+
+    <form id="lookupForm">
+
+      <input
+        id="lookupCode"
+        placeholder="Booking Code or Mobile Number"
+        aria-label="Booking Code or Mobile Number"
+        required
+      >
+
+      <button class="btn dark" type="submit">
+        Find Booking
+      </button>
+
+    </form>
+
+    <div id="lookupResult"></div>
+
+  </section>
+
 </main>
-<footer><img src="/assets/waraich-express-logo.png" alt=""><p>رابطہ: <a href="tel:03462299408">03462299408</a></p><small>© Waraich Express</small></footer>
+
+<footer>
+
+  <img src="/assets/waraich-express-logo.png"
+       alt="Waraich Express">
+
+  <p>Customer Support:
+    <a href="tel:03462299408">03462299408</a>
+  </p>
+
+  <small>
+    © <span id="currentYear"></span> Waraich Express.
+    All Rights Reserved.
+  </small>
+
+</footer>
+
 <script src="/app.js"></script>
-</body></html>
+
+<script>
+  document.getElementById('currentYear').textContent =
+    new Date().getFullYear();
+
+  let installPrompt = null;
+
+  const installButton =
+    document.getElementById('installAppBtn');
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener('click', async () => {
+    if (!installPrompt) {
+      alert(
+        'To install Waraich Express, open your browser menu and select Install App or Add to Home Screen.'
+      );
+      return;
+    }
+
+    installPrompt.prompt();
+
+    const result = await installPrompt.userChoice;
+
+    if (result.outcome === 'accepted') {
+      installButton.hidden = true;
+    }
+
+    installPrompt = null;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installButton.hidden = true;
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .catch(error => {
+          console.error('Service Worker registration failed:', error);
+        });
+    });
+  }
+</script>
+
+</body>
+</html>
