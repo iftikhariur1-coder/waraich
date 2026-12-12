@@ -1,10 +1,139 @@
-<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#082d72"><title>Waraich Express | Admin</title><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/styles.css"></head>
-<body class="admin-body"><header class="site-header"><a class="brand" href="/"><img src="/assets/waraich-express-logo.png" alt="Waraich Express"></a><nav><a href="/">ویب سائٹ</a></nav></header>
-<main class="admin-main"><div id="loginPanel" class="panel login-panel"><p class="eyebrow">SECURE ACCESS</p><h1>ایڈمن لاگ اِن</h1><form id="loginForm"><input id="adminPassword" type="password" placeholder="ایڈمن پاس ورڈ" required><button class="btn primary">لاگ اِن</button></form><div id="loginMessage" class="message"></div></div>
+
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082d72">
+<title>Waraich Express | Admin</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/styles.css">
+</head>
+
+<body class="admin-body">
+
+<header class="site-header">
+  <a class="brand" href="/">
+    <img src="/assets/waraich-express-logo.png" alt="Waraich Express">
+  </a>
+  <nav>
+    <a href="/">ویب سائٹ</a>
+  </nav>
+</header>
+
+<main class="admin-main">
+
+<div id="loginPanel" class="panel login-panel">
+  <p class="eyebrow">SECURE ACCESS</p>
+  <h1>ایڈمن لاگ اِن</h1>
+
+  <form id="loginForm">
+    <input id="adminPassword" type="password" placeholder="ایڈمن پاس ورڈ" required>
+    <button class="btn primary">لاگ اِن</button>
+  </form>
+
+  <div id="loginMessage" class="message"></div>
+</div>
+
 <div id="adminPanel" class="hidden">
- <div class="section-heading"><div><p class="eyebrow">CONTROL CENTER</p><h1>ایڈمن ڈیش بورڈ</h1></div><button id="logoutBtn" class="btn dark">لاگ آؤٹ</button></div>
- <div class="stats" id="stats"></div>
- <section class="panel"><div class="section-heading"><h2>بکنگ مینجمنٹ</h2><button id="refreshBookings" class="btn outline">ریفریش</button></div><div class="table-wrap"><table><thead><tr><th>کوڈ</th><th>مسافر</th><th>فون</th><th>تاریخ</th><th>روٹ</th><th>سیٹ</th><th>کرایہ</th><th>اسٹیٹس / ایکشن</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
- <section class="panel"><h2>اسٹاپ اور کرایہ سیٹنگ</h2><p class="muted">ہر دو مسلسل اسٹاپ کے درمیان کرایہ تبدیل کریں۔</p><div id="fareEditor"></div><button id="saveFares" class="btn primary">کرائے محفوظ کریں</button><div id="fareMessage" class="message"></div></section>
- <section class="panel"><h2>سیٹ بلاک / اَن بلاک</h2><div class="form-grid"><label>سفر کی تاریخ<input id="blockDate" type="date"></label><label>سیٹ نمبر (1–45)<input id="blockSeat" type="number" min="1" max="45"></label><label>وجہ<input id="blockReason" placeholder="مثلاً مرمت / عملہ"></label></div><div class="button-row"><button id="blockSeatBtn" class="btn primary">سیٹ بلاک کریں</button><button id="unblockSeatBtn" class="btn outline">بلاک ختم کریں</button></div><div id="blockMessage" class="message"></div><div id="blockedList"></div></section>
-</div></main><script src="/admin.js"></script></body></html>
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">CONTROL CENTER</p>
+      <h1>ایڈمن ڈیش بورڈ</h1>
+    </div>
+    <button id="logoutBtn" class="btn dark">لاگ آؤٹ</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="panel">
+    <div class="section-heading">
+      <h2>بکنگ مینجمنٹ</h2>
+      <button id="refreshBookings" class="btn outline">ریفریش</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>کوڈ</th>
+            <th>مسافر</th>
+            <th>فون</th>
+            <th>تاریخ</th>
+            <th>روٹ</th>
+            <th>سیٹ</th>
+            <th>کرایہ</th>
+            <th>اسٹیٹس / ایکشن</th>
+          </tr>
+        </thead>
+        <tbody id="bookingRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>اسٹاپ اور کرایہ سیٹنگ</h2>
+    <p class="muted">ہر دو مسلسل اسٹاپ کے درمیان کرایہ تبدیل کریں۔</p>
+
+    <div id="fareEditor"></div>
+
+    <button id="saveFares" class="btn primary">
+      کرائے محفوظ کریں
+    </button>
+
+    <div id="fareMessage" class="message"></div>
+  </section>
+
+  <section class="panel">
+    <h2>سیٹ بلاک / اَن بلاک</h2>
+
+    <div class="form-grid">
+      <label>
+        سفر کی تاریخ
+        <input id="blockDate" type="date">
+      </label>
+
+      <label>
+        سیٹ نمبر (1–45)
+        <input id="blockSeat" type="number" min="1" max="45">
+      </label>
+
+      <label>
+        وجہ
+        <input id="blockReason" placeholder="مثلاً مرمت / عملہ">
+      </label>
+    </div>
+
+    <div class="button-row">
+      <button id="blockSeatBtn" class="btn primary">سیٹ بلاک کریں</button>
+      <button id="unblockSeatBtn" class="btn outline">بلاک ختم کریں</button>
+    </div>
+
+    <div id="blockMessage" class="message"></div>
+    <div id="blockedList"></div>
+  </section>
+
+  <!-- DATABASE BACKUP -->
+
+  <section class="panel">
+    <h2>ڈیٹابیس بیک اپ</h2>
+
+    <p class="muted">
+      تمام بکنگز، مسافروں، اسٹاپس، کرایوں اور بلاک شدہ سیٹوں کا مکمل بیک اپ اپنے موبائل میں محفوظ کریں۔
+    </p>
+
+    <button id="downloadBackup" class="btn primary">
+      Download Full Backup
+    </button>
+
+    <div id="backupMessage" class="message"></div>
+  </section>
+
+</div>
+</main>
+
+<script src="/admin.js"></script>
+
+</body>
+</html>
