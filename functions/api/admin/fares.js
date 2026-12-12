@@ -1,0 +1,2 @@
+import {json,fail,body,requireAdmin} from '../../_utils';
+export async function onRequestPost({request,env}){if(!await requireAdmin(request,env))return fail('لاگ اِن درکار ہے',401);let d=await body(request);if(!Array.isArray(d.fares)||d.fares.length>30)return fail('Invalid fares');for(let x of d.fares){if(!Number.isInteger(Number(x.id))||!Number.isFinite(Number(x.fare))||Number(x.fare)<0)return fail('کرایہ درست درج کریں');await env.DB.prepare('UPDATE segments SET fare=? WHERE id=?').bind(Number(x.fare),Number(x.id)).run()}return json({ok:true})}

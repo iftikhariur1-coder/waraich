@@ -1,0 +1,2 @@
+import {json,fail,body,makeSession,cookie} from '../_utils';
+export async function onRequestPost({request,env}){if(!env.ADMIN_PASSWORD||!env.SESSION_SECRET)return fail('ADMIN_PASSWORD اور SESSION_SECRET environment variables سیٹ کریں',503);let d=await body(request);if(String(d.password||'')!==env.ADMIN_PASSWORD)return fail('پاس ورڈ غلط ہے',401);let token=await makeSession(env.SESSION_SECRET);return new Response(JSON.stringify({ok:true}),{headers:{'Content-Type':'application/json','Set-Cookie':cookie(token)}})}
