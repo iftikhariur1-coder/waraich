@@ -30,13 +30,9 @@
       --border: #e1e7ef;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
@@ -47,15 +43,13 @@
       text-align: left;
     }
 
-    button, input, select {
-      font: inherit;
-    }
+    button, input, select { font: inherit; }
 
     .site-header {
       position: sticky;
       top: 0;
       z-index: 100;
-      min-height: 76px;
+      min-height: 88px;
       padding: 12px 5%;
       display: flex;
       align-items: center;
@@ -69,8 +63,8 @@
     .brand img {
       display: block;
       width: auto;
-      height: 52px;
-      max-width: 190px;
+      height: 68px;
+      max-width: 240px;
       object-fit: contain;
     }
 
@@ -87,9 +81,7 @@
       font-size: 14px;
     }
 
-    .site-header nav a:hover {
-      color: var(--accent);
-    }
+    .site-header nav a:hover { color: var(--accent); }
 
     .install-btn {
       background: var(--brand);
@@ -102,19 +94,19 @@
       white-space: nowrap;
     }
 
-    .install-btn:hover {
-      background: var(--brand-dark);
-    }
+    .install-btn:hover { background: var(--brand-dark); }
 
     main {
       width: min(1200px, 92%);
       margin: 0 auto;
     }
 
+    /* HERO */
+
     .hero {
       margin: 30px 0;
-      padding: 40px 5%;
-      min-height: 230px;
+      padding: 42px 5%;
+      min-height: 250px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -125,15 +117,34 @@
       overflow: hidden;
     }
 
+    .hero-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero .hero-logo {
+      display: block;
+      width: min(340px, 100%);
+      height: auto;
+      max-height: 175px;
+      object-fit: contain;
+      object-position: left center;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      margin: 0 0 16px;
+    }
+
     .hero h1 {
-      font-size: clamp(30px, 4vw, 46px);
-      margin: 8px 0;
-      letter-spacing: 1px;
+      font-size: clamp(27px, 3vw, 38px);
+      margin: 0 0 10px;
+      letter-spacing: .5px;
     }
 
     .hero p {
       line-height: 1.7;
       color: #e4edf6;
+      max-width: 600px;
     }
 
     .hero .eyebrow,
@@ -143,15 +154,6 @@
       letter-spacing: 1.5px;
       font-size: 12px;
       text-transform: uppercase;
-    }
-
-    .hero img {
-      width: 150px;
-      max-height: 150px;
-      object-fit: contain;
-      background: white;
-      padding: 10px;
-      border-radius: 16px;
     }
 
     .btn {
@@ -180,9 +182,7 @@
       color: white;
     }
 
-    .section {
-      margin: 38px 0;
-    }
+    .section { margin: 38px 0; }
 
     .section h2 {
       font-size: 25px;
@@ -199,9 +199,7 @@
     }
 
     .section-heading h2,
-    .section-heading h3 {
-      margin: 0;
-    }
+    .section-heading h3 { margin: 0; }
 
     .pill {
       padding: 9px 14px;
@@ -267,15 +265,11 @@
       font-size: 18px;
     }
 
-    #searchForm > button {
-      min-width: 180px;
-    }
+    #searchForm > button { min-width: 180px; }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
-    /* Desktop seat and booking split layout */
+    /* DESKTOP SEAT AND BOOKING LAYOUT */
 
     .seat-booking-layout {
       display: grid;
@@ -295,9 +289,7 @@
     }
 
     .seat-panel h3,
-    .booking-panel h3 {
-      margin-top: 0;
-    }
+    .booking-panel h3 { margin-top: 0; }
 
     .legend {
       display: flex;
@@ -320,27 +312,96 @@
       border-radius: 3px;
     }
 
-    .legend .available {
-      background: #d9e8f5;
-    }
-
-    .legend .selected {
-      background: #16834a;
-    }
-
-    .legend .unavailable {
-      background: #d7dce3;
-    }
+    .legend .available { background: #d9e8f5; }
+    .legend .selected { background: #16834a; }
+    .legend .unavailable { background: #d7dce3; }
 
     .bus-top {
-      margin: 15px 0;
-      padding: 13px;
+      margin: 18px auto 22px;
+      padding: 15px;
       text-align: center;
       background: #edf3f8;
       color: var(--brand);
       border-radius: 9px;
       font-size: 13px;
       font-weight: 700;
+      max-width: 480px;
+    }
+
+    /* SEAT SPACING AND CENTRAL AISLE */
+
+    .seat-map {
+      display: grid;
+      gap: 16px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 10px 4px 18px;
+    }
+
+    .seat-row {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        clamp(28px, 6vw, 48px)
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .seat-row > .seat:nth-child(1) { grid-column: 1; }
+    .seat-row > .seat:nth-child(2) { grid-column: 2; }
+    .seat-row > .seat:nth-child(3) { grid-column: 4; }
+    .seat-row > .seat:nth-child(4) { grid-column: 5; }
+
+    .seat-row .seat {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: 8px 3px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid #b8ccdf;
+      background: #d9e8f5;
+      color: var(--brand);
+      transition: .15s ease;
+    }
+
+    .seat-row .seat:hover:not(:disabled) {
+      border-color: var(--brand);
+      transform: translateY(-2px);
+    }
+
+    .seat-row .seat.selected {
+      background: #16834a;
+      border-color: #16834a;
+      color: white;
+    }
+
+    .seat-row .seat:disabled {
+      background: #d7dce3;
+      border-color: #c7cdd5;
+      color: #737d89;
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    /* Rear row: five seats */
+
+    .seat-row.last-row {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 16px;
+      border-top: 2px dashed #d7e0e9;
+    }
+
+    .seat-row.last-row > .seat {
+      grid-column: auto;
     }
 
     .booking-form {
@@ -348,17 +409,10 @@
       gap: 15px;
     }
 
-    .booking-form .fare-line {
-      margin: 0;
-    }
+    .booking-form .fare-line { margin: 0; }
+    .booking-form button { width: 100%; }
 
-    .booking-form button {
-      width: 100%;
-    }
-
-    .message {
-      margin-top: 14px;
-    }
+    .message { margin-top: 14px; }
 
     .route-list {
       display: grid;
@@ -400,8 +454,8 @@
     }
 
     footer img {
-      width: 100px;
-      max-height: 65px;
+      width: 120px;
+      max-height: 80px;
       object-fit: contain;
       background: white;
       border-radius: 8px;
@@ -413,6 +467,8 @@
       text-decoration: none;
     }
 
+    /* TABLET AND MOBILE */
+
     @media (max-width: 760px) {
       .site-header {
         padding: 12px 4%;
@@ -420,7 +476,8 @@
       }
 
       .brand img {
-        height: 42px;
+        height: 56px;
+        max-width: 190px;
       }
 
       .site-header nav {
@@ -430,43 +487,44 @@
         gap: 18px;
       }
 
-      .site-header nav a {
-        font-size: 12px;
-      }
+      .site-header nav a { font-size: 12px; }
 
       .install-btn {
         padding: 10px 12px;
         font-size: 12px;
       }
 
-      main {
-        width: 94%;
-      }
+      main { width: 94%; }
 
       .hero {
         padding: 25px;
-        min-height: 190px;
+        min-height: 210px;
       }
 
-      .hero img {
-        width: 85px;
+      .hero .hero-logo {
+        width: min(250px, 80%);
+        max-height: 130px;
       }
 
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
+      .form-grid { grid-template-columns: 1fr; }
 
-      .panel {
-        padding: 17px;
-      }
+      .panel { padding: 17px; }
 
-      .seat-booking-layout {
-        grid-template-columns: 1fr;
-      }
+      .seat-booking-layout { grid-template-columns: 1fr; }
 
       .seat-panel,
-      .booking-panel {
-        padding: 17px;
+      .booking-panel { padding: 17px; }
+
+      .seat-map {
+        max-width: 430px;
+        gap: 14px;
+      }
+
+      .seat-row { gap: 9px; }
+
+      .seat-row .seat {
+        min-height: 46px;
+        font-size: 13px;
       }
 
       #lookupForm {
@@ -474,22 +532,44 @@
         align-items: stretch;
       }
 
-      #lookupForm button {
-        width: 100%;
-      }
+      #lookupForm button { width: 100%; }
     }
 
     @media (max-width: 420px) {
-      .hero img {
-        display: none;
+      .hero { padding: 22px 18px; }
+
+      .hero .hero-logo {
+        width: min(220px, 90%);
+        max-height: 115px;
       }
 
-      .hero h1 {
-        font-size: 29px;
+      .hero h1 { font-size: 27px; }
+
+      .section-heading { align-items: flex-start; }
+
+      .seat-panel { padding: 13px; }
+
+      .seat-map { gap: 12px; }
+
+      .seat-row {
+        gap: 7px;
+        grid-template-columns:
+          minmax(0, 1fr)
+          minmax(0, 1fr)
+          30px
+          minmax(0, 1fr)
+          minmax(0, 1fr);
       }
 
-      .section-heading {
-        align-items: flex-start;
+      .seat-row .seat {
+        min-height: 43px;
+        padding: 6px 2px;
+        font-size: 12px;
+      }
+
+      .seat-row.last-row {
+        gap: 6px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
   </style>
@@ -521,24 +601,28 @@
 
   <section class="hero">
 
-    <div>
-      <p class="eyebrow">Safe • Comfortable • Reliable</p>
+    <div class="hero-content">
 
-      <h1>WARAICH EXPRESS</h1>
+      <p class="eyebrow">SAFE • COMFORTABLE • RELIABLE</p>
+
+      <img
+        class="hero-logo"
+        src="/assets/waraich-express-logo.png"
+        alt="Waraich Express Logo">
+
+      <h1>Your Journey Begins Here</h1>
 
       <p>
-        Your journey begins here.
         Choose your destination, select your seat
-        and book your ticket online.
+        and book your Waraich Express ticket online.
+        Travel with comfort and confidence.
       </p>
 
       <a class="btn primary" href="#booking">
         Book Your Ticket
       </a>
-    </div>
 
-    <img src="/assets/waraich-express-logo.png"
-         alt="Waraich Express Logo">
+    </div>
 
   </section>
 
