@@ -1,0 +1,21 @@
+
+{
+  "id": "/",
+  "name": "Waraich Express",
+  "short_name": "Waraich",
+  "description": "Waraich Express Official Bus Booking App",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#123b63",
+  "icons": [
+    {
+      "src": "/assets/waraich-express-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
