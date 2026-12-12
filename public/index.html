@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082d72"><title>Waraich Express | آن لائن ٹکٹ بکنگ</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img src="/assets/waraich-express-logo.png" alt="Waraich Express"></a>
+  <nav><a href="#booking">ٹکٹ بکنگ</a><a href="#stops">روٹس و کرایہ</a><a href="/admin.html">ایڈمن</a></nav>
+</header>
+<main>
+<section class="hero">
+ <div><p class="eyebrow">محفوظ اور آرام دہ سفر</p><h1>WARAICH EXPRESS</h1><p>اپنی منزل منتخب کریں، سیٹ بک کریں اور سفر کا آغاز کریں۔</p><a class="btn primary" href="#booking">ابھی ٹکٹ بک کریں</a></div>
+ <img src="/assets/waraich-express-logo.png" alt="Waraich Express Logo">
+</section>
+<section class="section" id="booking">
+ <div class="section-heading"><div><p class="eyebrow">ONLINE RESERVATION</p><h2>آن لائن ٹکٹ بکنگ</h2></div><span class="pill">Executive Class · 45 Seats · 2+2</span></div>
+ <form id="searchForm" class="panel">
+  <div class="form-grid">
+   <label>روانگی کا مقام<select id="fromStop" required></select></label>
+   <label>منزل<select id="toStop" required></select></label>
+   <label>سفر کی تاریخ<input id="travelDate" type="date" required></label>
+  </div>
+  <div class="fare-line"><span>آپ کا کرایہ</span><strong id="fareDisplay">روٹ منتخب کریں</strong></div>
+  <button class="btn primary" type="submit">سیٹیں دیکھیں</button>
+ </form>
+ <div id="seatSection" class="panel hidden">
+  <div class="section-heading"><h3>اپنی سیٹ منتخب کریں</h3><div class="legend"><span><i class="available"></i> دستیاب</span><span><i class="selected"></i> منتخب</span><span><i class="unavailable"></i> بک / بند</span></div></div>
+  <div class="bus-top"><span>سامنے / ڈرائیور</span><b>WARAICH EXPRESS</b></div>
+  <div id="seatMap" class="seat-map"></div>
+  <form id="bookingForm" class="booking-form">
+   <input id="passengerName" placeholder="مسافر کا پورا نام" required>
+   <input id="passengerPhone" placeholder="موبائل نمبر" inputmode="tel" required>
+   <div class="fare-line"><span>منتخب سیٹ</span><strong id="selectedSeatText">کوئی سیٹ منتخب نہیں</strong></div>
+   <button class="btn primary" type="submit">بکنگ درخواست جمع کریں</button>
+  </form>
+  <div id="bookingMessage" class="message" aria-live="polite"></div>
+ </div>
+</section>
+<section class="section" id="stops"><p class="eyebrow">OUR ROUTE</p><h2>روٹ اور اسٹاپ کرایہ</h2><div id="routeTable" class="route-list"></div><p class="route-total">کراچی سے ٹوپی مکمل سفر: <strong>6,500 روپے</strong></p></section>
+<section class="section lookup"><h2>اپنی بکنگ چیک کریں</h2><form id="lookupForm"><input id="lookupCode" placeholder="Booking Code یا موبائل نمبر" required><button class="btn dark">تلاش کریں</button></form><div id="lookupResult"></div></section>
+</main>
+<footer><img src="/assets/waraich-express-logo.png" alt=""><p>رابطہ: <a href="tel:03462299408">03462299408</a></p><small>© Waraich Express</small></footer>
+<script src="/app.js"></script>
+</body></html>
