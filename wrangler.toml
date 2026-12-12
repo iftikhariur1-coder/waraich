@@ -1,3 +1,4 @@
+
 name = "waraich-express"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "./public"
@@ -5,4 +6,4 @@ pages_build_output_dir = "./public"
 [[d1_databases]]
 binding = "DB"
 database_name = "waraich-express-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "dac6df94-4bb7-450f-86c9-b6a89088acc7"
