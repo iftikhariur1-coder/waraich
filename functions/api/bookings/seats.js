@@ -1,0 +1,2 @@
+import {json,fail} from '../_utils';
+export async function onRequestGet({request,env}){const date=new URL(request.url).searchParams.get('date');if(!date)return fail('Travel date required');let [b,k]=await Promise.all([env.DB.prepare("SELECT seat_no FROM bookings WHERE travel_date=? AND status IN ('pending','approved')").bind(date).all(),env.DB.prepare('SELECT seat_no FROM seat_blocks WHERE travel_date=?').bind(date).all()]);return json({unavailable:[...new Set([...b.results,...k.results].map(x=>x.seat_no))]})}
