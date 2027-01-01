@@ -45,3 +45,37 @@ Fares are stored as editable adjacent-stop segment fares. A journey fare is calc
 - Admin authentication is password-based with a signed HttpOnly session cookie. Configure strong secrets and use HTTPS.
 - Before accepting real bookings, test concurrent seat selection, booking approvals, cancellations and receipt details.
 - No trip date/vehicle assignment workflow is configured yet; bookings are recorded against a selected travel date and route.
+
+
+## Admin booking notifications (added)
+
+The notification feature keeps the existing shared Admin login and booking workflow.
+It provides:
+- Web Push notifications on each admin device after a new booking is saved.
+- A notification click that opens `/admin.html`.
+- Dashboard polling every 20 seconds while the admin dashboard is open.
+- A dashboard sound and an in-page alert when a newly submitted booking appears.
+
+### One-time D1 migration
+
+Run the contents of `migrations/001_push_subscriptions.sql` in the existing production D1 database.
+This creates only the `push_subscriptions` table and does not alter existing bookings, fares, stops, or seat blocks.
+
+### Configure VAPID keys
+
+Run this locally in the project folder (Node.js required):
+
+```bash
+node scripts/generate-vapid-keys.mjs
+```
+
+Add the three printed values in Cloudflare Pages > Settings > Variables and Secrets:
+- `VAPID_PUBLIC_KEY` (plain text variable)
+- `VAPID_PRIVATE_KEY` (secret; never share or commit it)
+- `VAPID_SUBJECT` (a real contact email, e.g. `mailto:you@example.com`)
+
+Keep the same VAPID key pair for all deployments. Do not regenerate it after admin devices have subscribed, or those subscriptions will need to be enabled again.
+
+After deployment, each admin device must open `/admin.html`, log in, and press **اطلاعات فعال کریں** once. Each device/browser creates its own subscription; new booking alerts are sent to every subscribed device. Browser notification permission and push support are required. Push delivery depends on the browser's push service and device settings.
+
+The dashboard's in-page polling and sound work while the admin dashboard is open. Web Push is the background notification path when the dashboard is closed.

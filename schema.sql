@@ -71,3 +71,13 @@ INSERT OR IGNORE INTO segments(from_stop_id,to_stop_id,fare,sort_order)
 SELECT a.id,b.id,600,8 FROM stops a, stops b WHERE a.name='Swabi' AND b.name='Topi';
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_booking_per_seat_date ON bookings(travel_date,seat_no) WHERE status IN ('pending','approved');
+
+
+-- Waraich Express: Admin Web Push subscriptions
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  endpoint TEXT NOT NULL UNIQUE,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
