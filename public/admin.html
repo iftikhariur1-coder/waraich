@@ -47,6 +47,22 @@
 
   <div class="stats" id="stats"></div>
 
+  <section class="panel" id="notificationPanel">
+    <div class="section-heading">
+      <div>
+        <h2>نئی بکنگ کی اطلاعات</h2>
+        <p class="muted">موبائل یا لیپ ٹاپ پر Push Notification فعال کریں۔</p>
+      </div>
+      <button id="enablePushBtn" class="btn primary" type="button">اطلاعات فعال کریں</button>
+    </div>
+    <div id="pushStatus" class="message">اطلاعات کی اجازت ابھی چیک نہیں ہوئی۔</div>
+    <div id="newBookingAlert" class="message hidden" role="status" aria-live="polite"></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px">
+      <input id="soundEnabled" type="checkbox" checked style="width:auto;margin:0">
+      نئی بکنگ پر ڈیش بورڈ میں آواز چلائیں
+    </label>
+  </section>
+
   <section class="panel">
     <div class="section-heading">
       <h2>بکنگ مینجمنٹ</h2>

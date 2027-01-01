@@ -54,7 +54,7 @@ $('logoutBtn').onclick=async()=>{
 
 $('refreshBookings').onclick=()=>refresh();
 
-async function refresh() {
+async function refresh({silent=false} = {}) {
   try {
     const [b,c]=await Promise.all([
       api('/api/admin/bookings'),
@@ -62,6 +62,7 @@ async function refresh() {
     ]);
 
     window.adminConfig=c;
+    handleBookingSnapshot(b.bookings || []);
 
     $('stats').innerHTML=[
       ['کل بکنگ درخواستیں',b.stats.total],
@@ -107,7 +108,7 @@ async function refresh() {
     renderFare(c);
     await loadBlocks();
   } catch(e) {
-    alert('ڈیش بورڈ اپ ڈیٹ نہیں ہوسکا: '+e.message);
+    if (!silent) alert('ڈیش بورڈ اپ ڈیٹ نہیں ہوسکا: '+e.message);
   }
 }
 
@@ -435,6 +436,192 @@ window.adminPrintTicket=async code=>{
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   } catch(e) {
     alert(e.message);
+  }
+};
+
+
+/* NEW BOOKING NOTIFICATIONS */
+let notificationBaselineReady = false;
+const seenBookingCodes = new Set();
+let notificationAudioContext = null;
+let pushRegistration = null;
+let pushSubscribed = false;
+let bookingPollingStarted = false;
+
+function handleBookingSnapshot(bookings) {
+  const current = new Set(
+    bookings.map(item => String(item.group_code || item.booking_code || '')).filter(Boolean)
+  );
+
+  if (!notificationBaselineReady) {
+    current.forEach(code => seenBookingCodes.add(code));
+    notificationBaselineReady = true;
+    return;
+  }
+
+  const newlyArrived = bookings.filter(item => {
+    const code = String(item.group_code || item.booking_code || '');
+    if (!code || seenBookingCodes.has(code)) return false;
+    seenBookingCodes.add(code);
+    return true;
+  });
+
+  if (newlyArrived.length) {
+    newlyArrived.reverse().forEach(item => {
+      playNewBookingSound();
+      showNewBookingAlert(item);
+    });
+  }
+
+  current.forEach(code => seenBookingCodes.add(code));
+}
+
+function playNewBookingSound() {
+  if (!$('soundEnabled')?.checked) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!notificationAudioContext) notificationAudioContext = new AudioContextClass();
+    if (notificationAudioContext.state === 'suspended') {
+      notificationAudioContext.resume().catch(() => {});
+    }
+    const oscillator = notificationAudioContext.createOscillator();
+    const gain = notificationAudioContext.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, notificationAudioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, notificationAudioContext.currentTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, notificationAudioContext.currentTime + 0.45);
+    oscillator.connect(gain);
+    gain.connect(notificationAudioContext.destination);
+    oscillator.start();
+    oscillator.stop(notificationAudioContext.currentTime + 0.46);
+  } catch (error) {
+    console.warn('Notification sound unavailable:', error);
+  }
+}
+
+function showNewBookingAlert(item) {
+  const code = item.group_code || item.booking_code || '';
+  const message = `نئی بکنگ: ${item.passenger_name || ''} | کوڈ: ${code} | سیٹیں: ${item.seat_no || ''}`;
+  const alertBox = $('newBookingAlert');
+  if (alertBox) {
+    alertBox.textContent = message;
+    alertBox.className = 'message success';
+  }
+
+  if (!pushSubscribed && 'Notification' in window && Notification.permission === 'granted') {
+    const options = {
+      body: message,
+      icon: '/assets/waraich-express-logo.png',
+      tag: String(code || Date.now()),
+      data: {url: '/admin.html'}
+    };
+    try { new Notification('Waraich Express — نئی بکنگ', options); } catch {}
+  }
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+}
+
+async function getPushRegistration() {
+  if (!('serviceWorker' in navigator)) throw Error('اس براؤزر میں Service Worker دستیاب نہیں');
+  await navigator.serviceWorker.register('/sw.js');
+  pushRegistration = await navigator.serviceWorker.ready;
+  return pushRegistration;
+}
+
+async function enablePushNotifications() {
+  const button = $('enablePushBtn');
+  button.disabled = true;
+  button.textContent = 'فعال کیا جا رہا ہے...';
+
+  try {
+    if (!window.isSecureContext) throw Error('Push Notification کے لیے HTTPS ضروری ہے');
+    if (!('Notification' in window)) throw Error('اس براؤزر میں Notification API دستیاب نہیں');
+    if (!('PushManager' in window)) throw Error('یہ براؤزر Push Notification سپورٹ نہیں کرتا');
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') throw Error('آپ نے Notification کی اجازت نہیں دی');
+
+    const registration = await getPushRegistration();
+    const keyResponse = await api('/api/admin/push/key');
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyResponse.publicKey)
+      });
+    }
+
+    await api('/api/admin/push/subscribe', {
+      method: 'POST',
+      body: JSON.stringify(subscription.toJSON())
+    });
+    pushSubscribed = true;
+
+    if (window.AudioContext || window.webkitAudioContext) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      notificationAudioContext = new AudioContextClass();
+      await notificationAudioContext.resume().catch(() => {});
+    }
+
+    msg('pushStatus', 'Push Notification اس ڈیوائس پر فعال ہوگئی۔');
+    button.textContent = 'اطلاعات فعال ہیں';
+  } catch (error) {
+    msg('pushStatus', error.message || 'Notification فعال نہیں ہوسکی', true);
+    button.textContent = 'دوبارہ کوشش کریں';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('enablePushBtn')?.addEventListener('click', enablePushNotifications);
+
+async function updatePushStatus() {
+  if (!('Notification' in window)) {
+    msg('pushStatus', 'اس براؤزر میں Notification API دستیاب نہیں', true);
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    msg('pushStatus', 'اس براؤزر میں Notification کی اجازت موجود ہے۔ Push کو سرور سے منسلک کرنے کے لیے بٹن دبائیں۔');
+  } else if (Notification.permission === 'denied') {
+    msg('pushStatus', 'Notification بلاک ہے۔ براؤزر کی Site Settings میں اجازت دیں۔', true);
+  } else {
+    msg('pushStatus', 'اطلاعات فعال کرنے کے لیے بٹن دبائیں۔');
+  }
+}
+
+async function startBookingPolling() {
+  if (bookingPollingStarted) return;
+  bookingPollingStarted = true;
+  try {
+    if ('serviceWorker' in navigator) {
+      await navigator.serviceWorker.register('/sw.js');
+      pushRegistration = await navigator.serviceWorker.ready;
+      pushSubscribed = !!(await pushRegistration.pushManager.getSubscription());
+      if (pushSubscribed && $('enablePushBtn')) $('enablePushBtn').textContent = 'اطلاعات فعال ہیں';
+    }
+  } catch (error) {
+    console.warn('Could not inspect push subscription:', error);
+  }
+  await updatePushStatus();
+  setInterval(() => {
+    if (!$('adminPanel')?.classList.contains('hidden')) {
+      refresh({silent: true});
+    }
+  }, 20000);
+}
+
+const originalCheckForNotifications = check;
+check = async function() {
+  await originalCheckForNotifications();
+  if (!$('adminPanel')?.classList.contains('hidden')) {
+    startBookingPolling();
   }
 };
 
