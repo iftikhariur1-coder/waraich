@@ -1,5 +1,6 @@
 
 import {json,fail,body,getFare} from './_utils';
+import {sendPushToAdmins} from './_push';
 
 function makeCode(){
   return 'WRX'+Date.now().toString().slice(-8)+
@@ -140,6 +141,29 @@ export async function onRequestPost({request,env}){
         'منتخب سیٹوں میں سے کوئی سیٹ اس روٹ پر پہلے ہی بک یا پورے دن کے لیے بلاک ہے۔ دوسری سیٹیں منتخب کریں۔',
         409
       );
+    }
+
+    try {
+      const routeNames=await env.DB.prepare(`
+        SELECT a.name AS from_name,b.name AS to_name
+        FROM stops a,stops b WHERE a.id=? AND b.id=?
+      `).bind(from,to).first();
+
+      await sendPushToAdmins(env,{
+        title:'Waraich Express — نئی بکنگ',
+        body:`${name} | سیٹیں: ${seats.join(', ')} | ${date}`,
+        booking_code:groupCode,
+        passenger_name:name,
+        phone,
+        travel_date:date,
+        from_name:routeNames?.from_name||'',
+        to_name:routeNames?.to_name||'',
+        seats,
+        total_fare:fare*seats.length,
+        url:'/admin.html'
+      });
+    } catch (pushError) {
+      console.error('Booking saved; push notification failed:',pushError?.message||pushError);
     }
 
     return json({
